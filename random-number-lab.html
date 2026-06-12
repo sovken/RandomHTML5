@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Random Number Lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08090c;
+      --panel: rgba(18, 21, 28, 0.82);
+      --panel-strong: rgba(26, 31, 42, 0.96);
+      --line: rgba(255, 255, 255, 0.12);
+      --text: #f6f7fb;
+      --muted: #a7adbb;
+      --accent: #4fd6c5;
+      --accent-2: #ffcc66;
+      --danger: #ff6b7a;
+      --ok: #8de27f;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.36);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 18%, rgba(79, 214, 197, 0.19), transparent 28%),
+        radial-gradient(circle at 87% 10%, rgba(255, 204, 102, 0.17), transparent 24%),
+        linear-gradient(135deg, #08090c 0%, #111620 43%, #12101a 100%);
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(320px, 470px) minmax(0, 1fr);
+      gap: 18px;
+      padding: 18px;
+    }
+
+    .sidebar,
+    .stage {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(26px);
+      border-radius: var(--radius);
+      min-width: 0;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 36px);
+      overflow: auto;
+    }
+
+    .brand {
+      padding: 22px 22px 16px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0));
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 46px);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+      max-width: 34rem;
+    }
+
+    .spark {
+      width: 56px;
+      height: 56px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius);
+      background: conic-gradient(from 220deg, var(--accent), var(--accent-2), #ff7f8f, var(--accent));
+      color: #0b0d10;
+      font-weight: 900;
+      font-size: 26px;
+      box-shadow: 0 14px 30px rgba(79, 214, 197, 0.24);
+      flex: 0 0 auto;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(13, 15, 20, 0.92);
+      backdrop-filter: blur(16px);
+    }
+
+    .tab {
+      height: 42px;
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid transparent;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+
+    .tab.active {
+      color: #07100f;
+      background: var(--accent);
+      font-weight: 800;
+    }
+
+    .section {
+      display: none;
+      padding: 16px;
+      gap: 14px;
+    }
+
+    .section.active {
+      display: grid;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    label,
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      min-height: 44px;
+      padding: 10px 12px;
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: rgba(79, 214, 197, 0.78);
+      box-shadow: 0 0 0 3px rgba(79, 214, 197, 0.12);
+    }
+
+    textarea {
+      min-height: 104px;
+      resize: vertical;
+    }
+
+    .switches {
+      display: grid;
+      gap: 8px;
+    }
+
+    .switch {
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text);
+    }
+
+    .switch input {
+      width: 42px;
+      height: 22px;
+      min-height: auto;
+      appearance: none;
+      padding: 0;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.15);
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .switch input::after {
+      content: "";
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: white;
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked {
+      background: var(--accent);
+    }
+
+    .switch input:checked::after {
+      transform: translateX(19px);
+      background: #061210;
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .preset,
+    .utility {
+      min-height: 42px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-weight: 750;
+    }
+
+    .preset:hover,
+    .utility:hover,
+    .icon-btn:hover {
+      border-color: rgba(79, 214, 197, 0.7);
+    }
+
+    .stage {
+      min-height: calc(100vh - 36px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(9, 11, 16, 0.62);
+    }
+
+    .mode-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mode-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 18px var(--ok);
+      flex: 0 0 auto;
+    }
+
+    .mode-title strong {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      position: relative;
+    }
+
+    .icon-btn::before {
+      content: attr(aria-label);
+      position: absolute;
+      bottom: -38px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 6px 8px;
+      background: #f5f7fb;
+      color: #111620;
+      border-radius: 6px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease;
+      z-index: 20;
+    }
+
+    .icon-btn:hover::before {
+      opacity: 1;
+    }
+
+    .arena {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      min-height: 0;
+    }
+
+    .main-readout {
+      display: grid;
+      place-items: center;
+      padding: clamp(18px, 4vw, 46px);
+      position: relative;
+      isolation: isolate;
+    }
+
+    .main-readout::after {
+      content: "";
+      position: absolute;
+      inset: 9%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle, black, transparent 70%);
+      z-index: -1;
+    }
+
+    .result-stack {
+      width: min(100%, 880px);
+      display: grid;
+      justify-items: center;
+      gap: 18px;
+      text-align: center;
+    }
+
+    .number {
+      width: 100%;
+      min-height: 172px;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035)),
+        rgba(5, 7, 10, 0.72);
+      font-size: clamp(44px, 11vw, 132px);
+      font-weight: 950;
+      line-height: 1;
+      overflow-wrap: anywhere;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 26px 80px rgba(0, 0, 0, 0.3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .number.spin {
+      animation: pulse 0.68s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.99); filter: saturate(0.8); }
+      to { transform: scale(1.015); filter: saturate(1.35); }
+    }
+
+    .result-meta {
+      color: var(--muted);
+      min-height: 24px;
+      line-height: 1.4;
+    }
+
+    .big-button {
+      width: min(100%, 440px);
+      min-height: 68px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #07100f;
+      font-size: 20px;
+      font-weight: 950;
+      box-shadow: 0 18px 42px rgba(79, 214, 197, 0.22);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .big-button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .side-panel {
+      min-width: 0;
+      border-left: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.16);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      padding: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stat {
+      min-height: 76px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.045);
+      display: grid;
+      align-content: space-between;
+      gap: 6px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .stat strong {
+      font-size: 22px;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-wrap {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      padding: 14px;
+      gap: 10px;
+    }
+
+    .history-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history {
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.045);
+      display: grid;
+      gap: 5px;
+    }
+
+    .history-item strong {
+      font-size: 18px;
+      overflow-wrap: anywhere;
+    }
+
+    .history-item span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .bottom-dock {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 14px;
+      border-top: 1px solid var(--line);
+      background: rgba(9, 11, 16, 0.62);
+    }
+
+    .dock-card {
+      min-height: 74px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.045);
+      padding: 10px;
+      display: grid;
+      align-content: space-between;
+      gap: 5px;
+    }
+
+    .dock-card span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .dock-card strong {
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .mini-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .range-pair {
+      display: grid;
+      grid-template-columns: 1fr 86px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      min-height: 32px;
+      accent-color: var(--accent);
+      border: 0;
+      background: transparent;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: min(420px, calc(100vw - 36px));
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      background: #f6f7fb;
+      color: #121620;
+      box-shadow: var(--shadow);
+      transform: translateY(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.18s ease;
+      z-index: 30;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        max-height: none;
+      }
+
+      .stage {
+        min-height: 780px;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        padding: 10px;
+      }
+
+      .arena {
+        grid-template-columns: 1fr;
+      }
+
+      .side-panel {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .bottom-dock {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .grid-2,
+      .presets,
+      .stats,
+      .bottom-dock {
+        grid-template-columns: 1fr;
+      }
+
+      .number {
+        min-height: 132px;
+        font-size: clamp(38px, 18vw, 76px);
+      }
+
+      .big-button {
+        min-height: 60px;
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar" aria-label="Панель настроек">
+      <div class="brand">
+        <div class="brand-row">
+          <div>
+            <h1>Random<br>Number Lab</h1>
+            <p class="subtitle">Генератор чисел с обычными, серьезными и совершенно избыточными функциями.</p>
+          </div>
+          <div class="spark" aria-hidden="true">#</div>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Разделы настроек">
+        <button class="tab active" data-tab="basic">База</button>
+        <button class="tab" data-tab="modes">Режимы</button>
+        <button class="tab" data-tab="format">Формат</button>
+        <button class="tab" data-tab="extra">Экстра</button>
+      </nav>
+
+      <section class="section active" id="basic">
+        <div class="grid-2">
+          <div class="field">
+            <label for="min">Минимум</label>
+            <input id="min" type="number" value="1" step="1">
+          </div>
+          <div class="field">
+            <label for="max">Максимум</label>
+            <input id="max" type="number" value="100" step="1">
+          </div>
+        </div>
+        <div class="field">
+          <label for="count">Сколько чисел</label>
+          <div class="range-pair">
+            <input id="countRange" type="range" min="1" max="100" value="1">
+            <input id="count" type="number" min="1" max="1000" value="1">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="decimals">Знаков после запятой</label>
+            <input id="decimals" type="number" min="0" max="12" value="0">
+          </div>
+          <div class="field">
+            <label for="separator">Разделитель списка</label>
+            <select id="separator">
+              <option value=", ">, пробел</option>
+              <option value=" ">Пробел</option>
+              <option value=" | ">Вертикальная черта</option>
+              <option value="\n">Новая строка</option>
+            </select>
+          </div>
+        </div>
+        <div class="switches">
+          <label class="switch">Только уникальные <input id="unique" type="checkbox"></label>
+          <label class="switch">Крипто-случайность <input id="crypto" type="checkbox" checked></label>
+          <label class="switch">Разрешить отрицательные <input id="allowNegative" type="checkbox" checked></label>
+        </div>
+      </section>
+
+      <section class="section" id="modes">
+        <div class="field">
+          <label for="mode">Тип генерации</label>
+          <select id="mode">
+            <option value="integer">Целые числа</option>
+            <option value="decimal">Дробные числа</option>
+            <option value="dice">Кубики</option>
+            <option value="coin">Орел или решка</option>
+            <option value="percent">Проценты</option>
+            <option value="choice">Выбор из списка</option>
+            <option value="password">PIN / код</option>
+            <option value="gaussian">Почти нормальное распределение</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="diceCount">Кубиков</label>
+            <input id="diceCount" type="number" min="1" max="50" value="2">
+          </div>
+          <div class="field">
+            <label for="diceSides">Граней</label>
+            <input id="diceSides" type="number" min="2" max="1000" value="6">
+          </div>
+        </div>
+        <div class="field">
+          <label for="choiceList">Список для выбора</label>
+          <textarea id="choiceList">Пицца
+Суши
+Бургер
+Паста
+Салат</textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="codeLength">Длина кода</label>
+            <input id="codeLength" type="number" min="2" max="64" value="6">
+          </div>
+          <div class="field">
+            <label for="codeAlphabet">Алфавит</label>
+            <select id="codeAlphabet">
+              <option value="digits">Цифры</option>
+              <option value="hex">HEX</option>
+              <option value="alnum">Буквы + цифры</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="format">
+        <div class="switches">
+          <label class="switch">Сортировать результат <input id="sort" type="checkbox"></label>
+          <label class="switch">Показывать сумму <input id="showSum" type="checkbox" checked></label>
+          <label class="switch">Показывать среднее <input id="showAvg" type="checkbox" checked></label>
+          <label class="switch">Группировать разряды <input id="grouping" type="checkbox" checked></label>
+          <label class="switch">Звук фанфар без звука <input id="silentFanfare" type="checkbox"></label>
+        </div>
+        <div class="field">
+          <label for="theme">Настроение панели</label>
+          <select id="theme">
+            <option value="lab">Лаборатория</option>
+            <option value="casino">Казино без риска</option>
+            <option value="terminal">Терминал судьбы</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="section" id="extra">
+        <div class="field">
+          <label for="seed">Seed для повторяемости</label>
+          <input id="seed" type="text" placeholder="например: lucky-42">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="delay">Драма, мс</label>
+            <input id="delay" type="number" min="0" max="5000" value="650">
+          </div>
+          <div class="field">
+            <label for="autoEvery">Авто, сек</label>
+            <input id="autoEvery" type="number" min="0" max="60" value="0">
+          </div>
+        </div>
+        <div class="presets">
+          <button class="preset" data-preset="dice">D&D</button>
+          <button class="preset" data-preset="lottery">Лото</button>
+          <button class="preset" data-preset="coin">Монетка</button>
+          <button class="preset" data-preset="chaos">Хаос</button>
+          <button class="preset" data-preset="percent">Шанс</button>
+          <button class="preset" data-preset="pin">PIN</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="stage" aria-label="Генератор">
+      <header class="topbar">
+        <div class="mode-title">
+          <span class="mode-dot" aria-hidden="true"></span>
+          <strong id="status">Готов к генерации</strong>
+        </div>
+        <div class="actions">
+          <button class="icon-btn" id="copyBtn" aria-label="Копировать">⧉</button>
+          <button class="icon-btn" id="downloadBtn" aria-label="Скачать CSV">⇩</button>
+          <button class="icon-btn" id="shareBtn" aria-label="Ссылка на настройки">⌁</button>
+          <button class="icon-btn" id="clearBtn" aria-label="Очистить историю">×</button>
+        </div>
+      </header>
+
+      <div class="arena">
+        <div class="main-readout">
+          <div class="result-stack">
+            <output class="number" id="result" aria-live="polite">?</output>
+            <div class="result-meta" id="meta">Диапазон 1...100, одно число</div>
+            <button class="big-button" id="generateBtn">Сгенерировать</button>
+          </div>
+        </div>
+
+        <aside class="side-panel" aria-label="Статистика и история">
+          <div class="stats">
+            <div class="stat"><span>Запусков</span><strong id="runs">0</strong></div>
+            <div class="stat"><span>Последнее</span><strong id="lastMini">?</strong></div>
+            <div class="stat"><span>Минимум</span><strong id="seenMin">?</strong></div>
+            <div class="stat"><span>Максимум</span><strong id="seenMax">?</strong></div>
+          </div>
+          <div class="history-wrap">
+            <div class="history-title">
+              <span class="label">История</span>
+              <button class="utility" id="rerollBtn">Еще раз</button>
+            </div>
+            <div class="history" id="history"></div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="bottom-dock">
+        <div class="dock-card"><span>Сумма</span><strong id="sum">?</strong></div>
+        <div class="dock-card"><span>Среднее</span><strong id="avg">?</strong></div>
+        <div class="dock-card"><span>Медиана</span><strong id="median">?</strong></div>
+        <div class="dock-card"><span>Нечетность</span><strong id="oddness">?</strong></div>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = {
+      history: [],
+      last: [],
+      autoTimer: null,
+      seededRandom: null
+    };
+
+    const controls = [
+      "min", "max", "count", "countRange", "decimals", "separator", "unique", "crypto",
+      "allowNegative", "mode", "diceCount", "diceSides", "choiceList", "codeLength",
+      "codeAlphabet", "sort", "showSum", "showAvg", "grouping", "silentFanfare",
+      "theme", "seed", "delay", "autoEvery"
+    ];
+
+    function value(id) {
+      const el = $(id);
+      return el.type === "checkbox" ? el.checked : el.value;
+    }
+
+    function numberValue(id, fallback = 0) {
+      const parsed = Number(value(id));
+      return Number.isFinite(parsed) ? parsed : fallback;
+    }
+
+    function toast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => $("toast").classList.remove("show"), 1800);
+    }
+
+    function mulberry32(seed) {
+      return function next() {
+        seed |= 0;
+        seed = seed + 0x6D2B79F5 | 0;
+        let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function hashSeed(text) {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i += 1) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function randomFloat() {
+      const seed = value("seed").trim();
+      if (seed) {
+        if (!state.seededRandom || state.seedText !== seed) {
+          state.seedText = seed;
+          state.seededRandom = mulberry32(hashSeed(seed));
+        }
+        return state.seededRandom();
+      }
+      if (value("crypto") && window.crypto?.getRandomValues) {
+        const array = new Uint32Array(1);
+        window.crypto.getRandomValues(array);
+        return array[0] / 4294967296;
+      }
+      return Math.random();
+    }
+
+    function randomInt(min, max) {
+      const low = Math.ceil(min);
+      const high = Math.floor(max);
+      return Math.floor(randomFloat() * (high - low + 1)) + low;
+    }
+
+    function formatNumber(num) {
+      const decimals = Math.max(0, Math.min(12, numberValue("decimals")));
+      const isInt = Number.isInteger(num);
+      const text = isInt ? String(num) : Number(num).toFixed(decimals);
+      if (!value("grouping")) return text;
+      const [head, tail] = text.split(".");
+      const grouped = head.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return tail ? grouped + "." + tail : grouped;
+    }
+
+    function sanitizeRange() {
+      let min = numberValue("min", 1);
+      let max = numberValue("max", 100);
+      if (!value("allowNegative")) {
+        min = Math.max(0, min);
+        max = Math.max(0, max);
+        $("min").value = min;
+        $("max").value = max;
+      }
+      if (min > max) [min, max] = [max, min];
+      return { min, max };
+    }
+
+    function generateNumeric() {
+      const mode = value("mode");
+      const count = Math.max(1, Math.min(1000, Math.floor(numberValue("count", 1))));
+      const { min, max } = sanitizeRange();
+      const decimals = Math.max(0, Math.min(12, numberValue("decimals")));
+      const unique = value("unique");
+      const values = [];
+
+      if (unique && mode === "integer" && max - min + 1 < count) {
+        throw new Error("Для уникальных чисел диапазон слишком маленький.");
+      }
+
+      while (values.length < count) {
+        let next;
+        if (mode === "decimal") {
+          next = min + randomFloat() * (max - min);
+          next = Number(next.toFixed(decimals || 2));
+        } else if (mode === "percent") {
+          next = randomInt(0, 100);
+        } else if (mode === "gaussian") {
+          const middle = (min + max) / 2;
+          const spread = (max - min) / 6 || 1;
+          let u = 0;
+          let v = 0;
+          while (u === 0) u = randomFloat();
+          while (v === 0) v = randomFloat();
+          next = middle + Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * spread;
+          next = Math.max(min, Math.min(max, next));
+          next = decimals ? Number(next.toFixed(decimals)) : Math.round(next);
+        } else {
+          next = randomInt(min, max);
+        }
+        if (!unique || !values.includes(next)) values.push(next);
+      }
+      return values;
+    }
+
+    function generateSpecial() {
+      const mode = value("mode");
+      if (mode === "dice") {
+        const diceCount = Math.max(1, Math.min(50, Math.floor(numberValue("diceCount", 2))));
+        const sides = Math.max(2, Math.min(1000, Math.floor(numberValue("diceSides", 6))));
+        return Array.from({ length: diceCount }, () => randomInt(1, sides));
+      }
+      if (mode === "coin") {
+        const count = Math.max(1, Math.min(1000, Math.floor(numberValue("count", 1))));
+        return Array.from({ length: count }, () => randomFloat() < 0.5 ? "Орел" : "Решка");
+      }
+      if (mode === "choice") {
+        const items = value("choiceList").split(/\n|,/).map((item) => item.trim()).filter(Boolean);
+        if (!items.length) throw new Error("Добавь хотя бы один вариант в список.");
+        const count = Math.max(1, Math.min(1000, Math.floor(numberValue("count", 1))));
+        return Array.from({ length: count }, () => items[randomInt(0, items.length - 1)]);
+      }
+      if (mode === "password") {
+        const alphabets = {
+          digits: "0123456789",
+          hex: "0123456789ABCDEF",
+          alnum: "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+        };
+        const alphabet = alphabets[value("codeAlphabet")];
+        const length = Math.max(2, Math.min(64, Math.floor(numberValue("codeLength", 6))));
+        return [Array.from({ length }, () => alphabet[randomInt(0, alphabet.length - 1)]).join("")];
+      }
+      return generateNumeric();
+    }
+
+    function statsFor(values) {
+      const nums = values.filter((item) => typeof item === "number" && Number.isFinite(item));
+      if (!nums.length) return { sum: "—", avg: "—", median: "—", oddness: "—" };
+      const sorted = [...nums].sort((a, b) => a - b);
+      const sum = nums.reduce((acc, item) => acc + item, 0);
+      const avg = sum / nums.length;
+      const mid = Math.floor(sorted.length / 2);
+      const median = sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      const odd = nums.filter((item) => Math.abs(item % 2) === 1).length;
+      return {
+        sum: formatNumber(sum),
+        avg: formatNumber(avg),
+        median: formatNumber(median),
+        oddness: Math.round(odd / nums.length * 100) + "%"
+      };
+    }
+
+    function render(values) {
+      let outputValues = [...values];
+      if (value("sort")) {
+        outputValues.sort((a, b) => typeof a === "number" && typeof b === "number" ? a - b : String(a).localeCompare(String(b), "ru"));
+      }
+      const separator = value("separator").replace("\\n", "\n");
+      const formatted = outputValues.map((item) => typeof item === "number" ? formatNumber(item) : item);
+      const resultText = formatted.join(separator);
+      $("result").textContent = resultText || "?";
+      state.last = outputValues;
+
+      const stats = statsFor(outputValues);
+      $("sum").textContent = value("showSum") ? stats.sum : "скрыто";
+      $("avg").textContent = value("showAvg") ? stats.avg : "скрыто";
+      $("median").textContent = stats.median;
+      $("oddness").textContent = stats.oddness;
+      $("lastMini").textContent = formatted[0] || "?";
+
+      const numeric = state.history.flatMap((entry) => entry.values).filter((item) => typeof item === "number");
+      $("seenMin").textContent = numeric.length ? formatNumber(Math.min(...numeric)) : "?";
+      $("seenMax").textContent = numeric.length ? formatNumber(Math.max(...numeric)) : "?";
+      $("runs").textContent = state.history.length;
+
+      const modeNames = {
+        integer: "Целые числа",
+        decimal: "Дробные числа",
+        dice: "Кубики",
+        coin: "Монетка",
+        percent: "Проценты",
+        choice: "Выбор",
+        password: "Код",
+        gaussian: "Нормальное распределение"
+      };
+      $("status").textContent = modeNames[value("mode")] + " готовы";
+      const { min, max } = sanitizeRange();
+      $("meta").textContent = `${modeNames[value("mode")]}; ${outputValues.length} шт.; диапазон ${min}...${max}`;
+    }
+
+    function renderHistory() {
+      $("history").innerHTML = "";
+      state.history.slice(0, 30).forEach((entry) => {
+        const node = document.createElement("div");
+        node.className = "history-item";
+        const strong = document.createElement("strong");
+        strong.textContent = entry.text;
+        const span = document.createElement("span");
+        span.textContent = entry.time;
+        node.append(strong, span);
+        $("history").append(node);
+      });
+    }
+
+    async function generate() {
+      try {
+        const delay = Math.max(0, Math.min(5000, numberValue("delay", 0)));
+        $("result").classList.add("spin");
+        $("status").textContent = delay ? "Крутим барабан..." : "Считаю...";
+        const start = performance.now();
+        while (performance.now() - start < Math.min(delay, 950)) {
+          $("result").textContent = randomInt(0, 9999);
+          await new Promise((resolve) => setTimeout(resolve, 48));
+        }
+        if (delay > 950) await new Promise((resolve) => setTimeout(resolve, delay - 950));
+        const values = generateSpecial();
+        const separator = value("separator").replace("\\n", "\n");
+        const text = values.map((item) => typeof item === "number" ? formatNumber(item) : item).join(separator);
+        state.history.unshift({
+          values,
+          text,
+          time: new Date().toLocaleString("ru-RU")
+        });
+        state.history = state.history.slice(0, 100);
+        $("result").classList.remove("spin");
+        render(values);
+        renderHistory();
+        if (value("silentFanfare")) toast("Та-даа. Воображаемые фанфары прозвучали.");
+      } catch (error) {
+        $("result").classList.remove("spin");
+        $("status").textContent = "Нужна правка настроек";
+        toast(error.message);
+      }
+    }
+
+    function applyPreset(name) {
+      const presets = {
+        dice: () => { $("mode").value = "dice"; $("diceCount").value = 1; $("diceSides").value = 20; $("count").value = 1; },
+        lottery: () => { $("mode").value = "integer"; $("min").value = 1; $("max").value = 49; $("count").value = 6; $("unique").checked = true; $("sort").checked = true; },
+        coin: () => { $("mode").value = "coin"; $("count").value = 1; },
+        chaos: () => { $("mode").value = "decimal"; $("min").value = -9999; $("max").value = 9999; $("count").value = 12; $("decimals").value = 3; $("delay").value = 1200; },
+        percent: () => { $("mode").value = "percent"; $("count").value = 1; $("min").value = 0; $("max").value = 100; },
+        pin: () => { $("mode").value = "password"; $("codeLength").value = 6; $("codeAlphabet").value = "digits"; }
+      };
+      presets[name]();
+      syncCount();
+      updateTheme();
+      updateMeta();
+      toast("Пресет применен.");
+    }
+
+    function syncCount(source) {
+      if (source === "range") $("count").value = $("countRange").value;
+      else $("countRange").value = Math.max(1, Math.min(100, Number($("count").value) || 1));
+    }
+
+    function updateTheme() {
+      const theme = value("theme");
+      const root = document.documentElement.style;
+      if (theme === "casino") {
+        root.setProperty("--accent", "#35d48c");
+        root.setProperty("--accent-2", "#ffd15c");
+      } else if (theme === "terminal") {
+        root.setProperty("--accent", "#8de27f");
+        root.setProperty("--accent-2", "#5fb3ff");
+      } else {
+        root.setProperty("--accent", "#4fd6c5");
+        root.setProperty("--accent-2", "#ffcc66");
+      }
+    }
+
+    function updateMeta() {
+      const { min, max } = sanitizeRange();
+      $("meta").textContent = `Диапазон ${min}...${max}, ${numberValue("count", 1)} шт.`;
+      const auto = numberValue("autoEvery", 0);
+      clearInterval(state.autoTimer);
+      state.autoTimer = null;
+      if (auto > 0) state.autoTimer = setInterval(generate, auto * 1000);
+    }
+
+    function exportCsv() {
+      const rows = [["time", "values"], ...state.history.map((entry) => [entry.time, entry.text.replace(/\n/g, " ")])];
+      const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "random-number-lab.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function settingsLink() {
+      const params = new URLSearchParams();
+      controls.forEach((id) => {
+        const el = $(id);
+        if (el && el.type !== "range") params.set(id, value(id));
+      });
+      history.replaceState(null, "", "#" + params.toString());
+      navigator.clipboard?.writeText(location.href);
+      toast("Ссылка на настройки готова.");
+    }
+
+    function loadFromHash() {
+      if (!location.hash.slice(1)) return;
+      const params = new URLSearchParams(location.hash.slice(1));
+      controls.forEach((id) => {
+        const el = $(id);
+        if (!el || !params.has(id)) return;
+        if (el.type === "checkbox") el.checked = params.get(id) === "true";
+        else el.value = params.get(id);
+      });
+      syncCount();
+      updateTheme();
+    }
+
+    document.querySelectorAll(".tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab, .section").forEach((item) => item.classList.remove("active"));
+        tab.classList.add("active");
+        $(tab.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll(".preset").forEach((button) => {
+      button.addEventListener("click", () => applyPreset(button.dataset.preset));
+    });
+
+    $("generateBtn").addEventListener("click", generate);
+    $("rerollBtn").addEventListener("click", generate);
+    $("copyBtn").addEventListener("click", async () => {
+      await navigator.clipboard?.writeText($("result").textContent);
+      toast("Результат скопирован.");
+    });
+    $("downloadBtn").addEventListener("click", exportCsv);
+    $("shareBtn").addEventListener("click", settingsLink);
+    $("clearBtn").addEventListener("click", () => {
+      state.history = [];
+      renderHistory();
+      render([]);
+      toast("История очищена.");
+    });
+    $("count").addEventListener("input", () => syncCount("input"));
+    $("countRange").addEventListener("input", () => syncCount("range"));
+    controls.forEach((id) => {
+      const el = $(id);
+      if (el) el.addEventListener("input", () => { updateTheme(); updateMeta(); });
+    });
+
+    loadFromHash();
+    updateTheme();
+    updateMeta();
+  </script>
+</body>
+</html>
